@@ -103,3 +103,14 @@ driver = webdriver.Chrome(executable_path=chrome_driver_path)
 ```
 
 ChromeDriver를 초기화하는 것은 간단하지만 환경에 따라 다를 수 있으므로, 현재 설정이 작동하지 않는 경우 환경에 맞게 수정하세요.
+
+---
+
+## Current status (2026-11)
+
+- **Selenium 4.** `create_driver()` builds the Chrome driver with `Service(executable_path=...)` instead of the removed `webdriver.Chrome(..., executable_path=...)` keyword.
+- **Double-domain links fixed.** The search result `a` tags already carry an absolute href (`https://www.fmkorea.com/12345`), and the old code always prefixed the site name, producing `https://www.fmkorea.comhttps://www.fmkorea.com/12345`. `absolute_url()` now leaves absolute URLs alone, and `load_posts()` repairs links that were already saved that way.
+- **Other fixes.** `reply_cnt` → `reply_count` (the dict key did not match the CSV header); the output CSV is truncated before a run instead of appended; CSVs are `utf-8-sig`; `2024.04.23 15:59` is normalised to `2024-04-23 15:59`.
+- **Links CSV.** `FMKOREA_오세훈_999pages_inner_links.csv`: all 10 rows cleaned to `https://www.fmkorea.com/<id>`.
+- **Live check, 2026-11-27 — blocked for scripted clients.** `https://www.fmkorea.com/<id>` answers **HTTP 430** with an `에펨코리아 보안 시스템` page: a Cloudflare Turnstile plus a WASM proof-of-work challenge loaded from `/mc/mc.php` that sets `lite_year` / `g_lite_year` cookies, keyed to the client IP (the page prints it). Browser-like headers do not change it. A real Chrome session loads the pages normally and the selectors in `extract_info` still match the live markup (`h1.np_18px .np_18px_span`, `span.date.m_no`, `article`, `div.comment-content`), so the crawler runs fine from a normal connection but not from a datacenter host with plain HTTP requests.
+- The committed `fmkorea_오세훈_999 pages.csv` keeps the 10 posts collected in 2024-04, cleaned of the blank rows and `\r\r\n` line endings that Excel left behind.
